@@ -127,14 +127,19 @@ namespace JLCounter.ViewModels
         }
         async Task Save()
         {
+            string oldFileName = _counter.FileName;
+
             _counter.Date = DateTime.Now;
             _counter.Save();
             Trace.WriteLine(FileSystem.AppDataDirectory);
-            WeakReferenceMessenger.Default.Send(new FileSavedMessage(_counter.FileName));
+
+            WeakReferenceMessenger.Default.Send(new FileSavedMessage(oldFileName, _counter.FileName));
         }
-        public class FileSavedMessage : ValueChangedMessage<string>
+        public class FileSavedMessage : ValueChangedMessage<(string OldFileName, string NewFileName)>
         {
-            public FileSavedMessage(string value) : base(value) { }
+            public string OldFileName => Value.OldFileName;
+            public string NewFileName => Value.NewFileName;
+            public FileSavedMessage(string oldFileName, string newFileName) : base((oldFileName, newFileName)) { }
         }
 
         async Task Delete()

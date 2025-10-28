@@ -35,18 +35,28 @@ namespace JLCounter.ViewModels
             });
             WeakReferenceMessenger.Default.Register<FileSavedMessage>(this, (recipient, message) =>
             {
-                string counterId = message.Value;
-                CounterViewModels matchedCounter = AllCounters.Where(n => n.Identifier == counterId).FirstOrDefault();
+                string oldId = message.OldFileName;
+                string newId = message.NewFileName;
 
-                if (matchedCounter != null)
+                CounterViewModels matchedByNew = AllCounters.Where(n => n.Identifier == newId).FirstOrDefault();
+                if (matchedByNew != null)
                 {
-                    matchedCounter.Reload();
-                    AllCounters.Move(AllCounters.IndexOf(matchedCounter), 0);
+                    matchedByNew.Reload();
+                    AllCounters.Move(AllCounters.IndexOf(matchedByNew), 0);
+                    return;
                 }
-                else
+
+                CounterViewModels matchedByOld = AllCounters.Where(n => n.Identifier == oldId).FirstOrDefault();
+                if (matchedByOld != null)
                 {
-                    AllCounters.Insert(0, new CounterViewModels(Counter.Load(counterId)));
+                    int idx = AllCounters.IndexOf(matchedByOld);
+                    AllCounters.RemoveAt(idx);
+                    AllCounters.Insert(0, new CounterViewModels(Counter.Load(newId)));
+                    return;
                 }
+
+                // w przeciwnym razie wstaw nowy na początek
+                AllCounters.Insert(0, new CounterViewModels(Counter.Load(newId)));
             });
         }
 

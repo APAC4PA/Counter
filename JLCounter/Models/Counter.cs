@@ -32,8 +32,27 @@ namespace JLCounter.Models
             {
                 Name = Path.GetRandomFileName();
             }
-            FileName = $"{Name}.counter.txt";
-            File.WriteAllText(Path.Combine(FileSystem.AppDataDirectory, FileName), Count);
+
+            string desiredFileName = $"{Name}.counter.txt";
+            string appDataPath = FileSystem.AppDataDirectory;
+            string oldFullPath = string.IsNullOrEmpty(FileName) ? null : Path.Combine(appDataPath, FileName);
+            string newFullPath = Path.Combine(appDataPath, desiredFileName);
+
+            if (!string.IsNullOrEmpty(oldFullPath)
+                && !string.Equals(FileName, desiredFileName, StringComparison.OrdinalIgnoreCase)
+                && File.Exists(oldFullPath))
+            {
+                try
+                {
+                    File.Delete(oldFullPath);
+                }
+                catch
+                {
+                }
+            }
+
+            FileName = desiredFileName;
+            File.WriteAllText(newFullPath, Count);
         }
 
         public void Delete() =>
