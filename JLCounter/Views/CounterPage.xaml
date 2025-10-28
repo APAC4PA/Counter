@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ViewModels="clr-namespace:JLCounter.ViewModels"
+             x:Class="JLCounter.Views.CounterPage"
+             x:DataType="ViewModels:CounterViewModels">
+        <ContentPage.BindingContext>
+            <ViewModels:CounterViewModels/>
+
+        </ContentPage.BindingContext>
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="30,0"
+            Spacing="25">
+    
+            <Label
+                x:Name="nbrDisplay"
+                Margin="0,20,0,0"
+                Text="{Binding Count}"
+                Style="{StaticResource SubHeadline}"
+                IsVisible="{Binding IsNotEditing}"
+                SemanticProperties.HeadingLevel="Level2"
+                SemanticProperties.Description="Number" />
+            <Editor x:Name="TextEditor"
+                Placeholder="Enter name of your counter"
+                HeightRequest="20"
+                IsVisible="{Binding IsNotEditing}"
+                Text="{Binding CounterName}"
+                WidthRequest="250"/>
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                <Button
+                    Grid.Column="0"
+                    x:Name="CounterBtnMinus"
+                    IsVisible="{Binding IsNotEditing}"
+                    Text="-" 
+                    SemanticProperties.Hint="-"
+                    Command="{Binding DecrCommand}"
+                    HorizontalOptions="Fill" />
+                <Button
+                    Grid.Column="1"
+                    x:Name="CounterBtnPlus"
+                    IsVisible="{Binding IsNotEditing}"
+                    Text="+" 
+                    SemanticProperties.Hint="+"
+                    Command="{Binding IncrCommand}"
+                    HorizontalOptions="Fill" />
+                <Button Grid.Column="3"
+                    Text="Delete"
+                    IsVisible="{Binding IsNotEditing}"
+                    Command="{Binding DeleteRelayCommand}"/>
+            </Grid>
+            <Label
+                x:Name="defaultNbr"
+                IsVisible="{Binding IsEditing}"
+                Margin="0,20,0,0"
+                Text="Set default counter number"
+                Style="{StaticResource SubHeadline}"
+                SemanticProperties.HeadingLevel="Level2"
+                SemanticProperties.Description="Number" />
+            <Editor x:Name="defaultNbrInp"
+                Placeholder="Enter number"
+                IsVisible="{Binding IsEditing}"
+                HeightRequest="20"
+                Text="{Binding InitialCounterValue}"
+                WidthRequest="300"/>
+            <Button Grid.Column="3"
+                IsVisible="{Binding IsEditing}"
+                Text="Set"
+                Command="{Binding SetDefaultCounter}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
